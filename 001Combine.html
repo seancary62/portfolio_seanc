@@ -17,7 +17,21 @@
 
   <title>NFL Combine Analytics | Sean Cary</title>  
 
-<link href="./static/main.3f6952e4.css" rel="stylesheet"></head>
+<link href="./static/main.3f6952e4.css" rel="stylesheet">
+<style>
+  /* Keeps the report centered and scales it to fit the window.
+     The extra 36px is the Power BI bar below the 16:9 report. */
+  .dashboard-wrap {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: clamp(900px, calc((100vh - 260px) * 1.7778), 1400px);
+    margin: 0 auto 20px;
+    padding: 0 15px;
+  }
+  .dashboard-frame { position: relative; height: 0; padding-bottom: calc(56.25% + 36px); }
+  .dashboard-frame iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+</style>
+</head>
 
 <body class="">
 <div id="site-border-left"></div>
@@ -48,7 +62,13 @@
   </nav>
 </header> 
 
-<iframe title="NFL_Combine" width="1024" height="612" src="https://app.powerbi.com/view?r=eyJrIjoiZWJjOWNkYTktMjkyZS00MTk4LTg4Y2UtMzFlMmI2MTBmZGZkIiwidCI6ImNhYjRlMzZkLTk2Y2MtNGIzMi05Y2ZhLWVjNjMzODIyNTZjOSIsImMiOjF9&pageName=ReportSection576d82e193a53debd783" frameborder="0" allowFullScreen="true"></iframe>
+<div style="padding-top: 60px;">
+  <div class="dashboard-wrap">
+    <div class="dashboard-frame">
+      <iframe title="NFL_Combine" src="https://app.powerbi.com/view?r=eyJrIjoiZWJjOWNkYTktMjkyZS00MTk4LTg4Y2UtMzFlMmI2MTBmZGZkIiwidCI6ImNhYjRlMzZkLTk2Y2MtNGIzMi05Y2ZhLWVjNjMzODIyNTZjOSIsImMiOjF9&pageName=ReportSection576d82e193a53debd783" allowfullscreen="true"></iframe>
+    </div>
+  </div>
+</div>
 
 <div style="position: relative;display:block;margin-top: 2%; margin-left:auto; margin-right:auto; padding-left: 10%; padding-right: 10%;">
   <h3>Introduction:</h3>
@@ -65,7 +85,7 @@
     </li>
     <li>
       <h4>Temporal Trends:</h4>
-      <p>Comparing data from 1987 to 2023, it was observed that the average 40 Y ard dash time has decreased by 2.5%, indicating an overall improvement in athlete performance over time.</p>
+      <p>Comparing data from 1987 to 2023, it was observed that the average 40 Yard dash time has decreased by 2.5%, indicating an overall improvement in athlete performance over time.</p>
     </li>
     <li>
       <h4>Positional Performance:</h4>
