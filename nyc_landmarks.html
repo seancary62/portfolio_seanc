@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta content="IE=edge" http-equiv="X-UA-Compatible">
+  <meta content="width=device-width,initial-scale=1" name="viewport">
+  <meta content="An AI-assisted data pipeline and interactive Power BI map of about 1,500 New York City landmarks." name="description">
+  <meta name="google" content="notranslate" />
+  <meta content="Mashup templates have been developped by Orson.io team" name="author">
+
+  <!-- Disable tap highlight on IE -->
+  <meta name="msapplication-tap-highlight" content="no">
+  
+  <link rel="apple-touch-icon" sizes="180x180" href="./static/assets/apple-icon-180x180.png">
+  <link href="./static/assets/favicon.ico" rel="icon">
+
+  <title>NYC Landmarks Explorer | Sean Cary</title>  
+
+<link href="./static/main.3f6952e4.css" rel="stylesheet">
+<style>
+  /* Keeps the report centered and scales it to fit the window.
+     The extra 36px is the Power BI bar below the 16:9 report. */
+  .dashboard-wrap {
+    width: 100%;
+    max-width: clamp(900px, calc((100vh - 260px) * 1.7778), 1400px);
+    margin: 0 auto 20px;
+  }
+  .dashboard-frame { position: relative; height: 0; padding-bottom: calc(56.25% + 36px); }
+  .dashboard-frame iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+  .project-links .btn { margin: 0 5px 10px; }
+  .project-text { max-width: 800px; margin: 0 auto; }
+</style>
+</head>
+
+<body class="">
+<div id="site-border-left"></div>
+<div id="site-border-right"></div>
+<div id="site-border-top"></div>
+<div id="site-border-bottom"></div>
+ <!-- Add your content of header -->
+<header>
+  <nav class="navbar  navbar-fixed-top navbar-default">
+    <div class="container">
+        <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#navbar-collapse" aria-expanded="false">
+          <span class="sr-only">Toggle navigation</span>
+          <span class="icon-bar"></span>
+          <span class="icon-bar"></span>
+          <span class="icon-bar"></span>
+        </button>
+
+      <div class="collapse navbar-collapse" id="navbar-collapse">
+        <ul class="nav navbar-nav ">
+          <li><a href="./index.html" title="">01 : Home</a></li>
+          <li><a href="./works.html" title="">02 : Works</a></li>
+          <li><a href="./about.html" title="">03 : About me</a></li>
+          <li><a href="./contact.html" title="">04 : Contact</a></li>
+        </ul>
+
+
+      </div> 
+    </div>
+  </nav>
+</header>
+
+<div class="section-container">
+  <div class="container-fluid">
+
+    <div class="text-center">
+      <h1 class="h2">NYC Landmarks Explorer</h1>
+      <p>An AI-assisted data pipeline and interactive map of about 1,500 New York City landmarks, styled after the city map in a Spider-Man video game.</p>
+    </div>
+
+    <div class="dashboard-wrap">
+      <div class="dashboard-frame">
+        <iframe title="NYC_Places" src="https://app.powerbi.com/view?r=eyJrIjoiMTFiMTE3ZjQtNmVhOC00MTAwLWEyNWItNTg3ZTkyZTZjNzEwIiwidCI6ImNhYjRlMzZkLTk2Y2MtNGIzMi05Y2ZhLWVjNjMzODIyNTZjOSIsImMiOjF9" allowfullscreen="true"></iframe>
+      </div>
+    </div>
+
+    <div class="text-center project-links section-container-spacer">
+      <a href="https://github.com/seancary62/nyc_landmarks" class="btn btn-default">View on Github</a>
+      <a href="https://app.powerbi.com/view?r=eyJrIjoiMTFiMTE3ZjQtNmVhOC00MTAwLWEyNWItNTg3ZTkyZTZjNzEwIiwidCI6ImNhYjRlMzZkLTk2Y2MtNGIzMi05Y2ZhLWVjNjMzODIyNTZjOSIsImMiOjF9" class="btn btn-default" target="_blank" rel="noopener">Open dashboard in new tab</a>
+    </div>
+
+    <div class="project-text">
+      <h3>Overview</h3>
+      <p>New York City's Landmarks Preservation Commission keeps a detailed public record of the city's designated landmarks. I wanted to bring in more of the history behind each place and make it fun to explore. The pipeline places each landmark in its neighborhood, links it to Wikipedia, and classifies it by building type, era, theme, and community. The results are stored in PostgreSQL and explored through a Power BI map.</p>
+      <p>My main design goal was to use an LLM only where it adds value, and to treat its output like any other untrusted data source: validated, logged, cost-controlled, and checked against independent data where possible.</p>
+
+      <h3>How It Works</h3>
+      <ol>
+        <li><p><strong>Neighborhoods:</strong> Shapely matches each landmark's coordinates to the city's neighborhood boundaries.</p></li>
+        <li><p><strong>Wikipedia:</strong> each landmark is matched to an article, which supplies a link, an image, and pageviews as a measure of public interest.</p></li>
+        <li><p><strong>First-pass category:</strong> SentenceTransformers runs locally and assigns one of 27 building categories at no API cost.</p></li>
+        <li><p><strong>Audit and tagging:</strong> Claude reviews those categories and adds era, theme, and community tags. Pydantic schemas limit it to a fixed set of answers.</p></li>
+        <li><p><strong>Verification:</strong> articles suggested by Claude are checked against Wikipedia, and any located more than 1.5 km from the landmark are rejected.</p></li>
+        <li><p><strong>Storage and report:</strong> the results are loaded into PostgreSQL and feed the Power BI report, which I built with Claude through the Power BI MCP server.</p></li>
+      </ol>
+
+      <h3>Why Two Classification Steps?</h3>
+      <p>Local embeddings are fast and free, but a name can mislead them. The Stonewall Inn, for example, was first labeled a hotel. Claude can catch mistakes like that using its broader knowledge, and it records a confidence level and a short reason with each set of tags so the results are easier to spot-check.</p>
+
+      <h3>Cost and Lessons Learned</h3>
+      <p>The first full audit cost about $0.82. Dry-run estimates, spending limits, and a response cache kept that under control. Later, adding era tags made the responses longer than my output limit allowed. Batches were cut off and retried, and 28 batches turned into 386 API calls. I traced the cause through the cache file, raised the limit, and made the pipeline reuse saved results first. Now I treat any change to an output schema as a change to its cost.</p>
+
+      <h3>Limitations</h3>
+      <p>Not every landmark has a Wikipedia article, and the AI-assisted labels have not all been checked by hand, so some may be wrong or missing. For the official record, please refer to the <a href="https://www.nyc.gov/site/lpc/index.page">Landmarks Preservation Commission</a>.</p>
+
+      <h3>Tools</h3>
+      <p>Python, pandas, Shapely, SentenceTransformers, Claude API, Pydantic, PostgreSQL, Power BI, Wikipedia and Wikimedia APIs</p>
+
+      <h3>Github Link</h3>
+      <p>The full write-up, including the architecture diagram and model cost comparison, is on <a href="https://github.com/seancary62/nyc_landmarks">Github</a>.</p>
+
+      <p><small>This is an unofficial personal project and is not affiliated with Marvel, Sony, or the City of New York.</small></p>
+    </div>
+
+  </div>
+</div>
+
+<footer class="footer-container text-center">
+  <div class="container">
+    <div class="row">
+      <div class="col-xs-12">
+        <p>© 2026 Sean Cary | Website created with <a href="http://www.mashup-template.com/" title="Create website with free html template">Mashup Template</a>/<a href="https://www.unsplash.com/" title="Beautiful Free Images">Unsplash</a></p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function (event) {
+     navActivePage();
+  });
+</script>
+
+<script type="text/javascript" src="./static/main.70a66962.js"></script></body>
+
+</html>
